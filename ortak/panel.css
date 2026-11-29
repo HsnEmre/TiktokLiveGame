@@ -36,7 +36,7 @@ body {
 
 #sahne {
   display: block;
-  background: #1a5c8a;
+  background: #000;
 }
 
 #panel {
@@ -56,6 +56,8 @@ body.yayin { background: #000; }
 
 header h1 { margin: 0; font-size: 20px; }
 header .alt { margin: 2px 0 0; color: var(--soluk); }
+header .alt a { color: #7cc4ff; text-decoration: none; }
+header .alt a:hover { text-decoration: underline; }
 
 .kutu {
   background: var(--panel2);
@@ -97,7 +99,7 @@ header .alt { margin: 2px 0 0; color: var(--soluk); }
 
 .etiket { font-size: 12px; color: var(--soluk); margin-bottom: -4px; }
 label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--soluk); }
-input {
+input, select {
   font: inherit;
   color: var(--yazi);
   background: var(--panel);
@@ -105,7 +107,7 @@ input {
   border-radius: 6px;
   padding: 6px 8px;
 }
-input:focus { outline: 2px solid #4fa8ff; outline-offset: 0; }
+input:focus, select:focus { outline: 2px solid #4fa8ff; outline-offset: 0; }
 
 .satir { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .satir.dort { grid-template-columns: repeat(4, 1fr); }
@@ -122,6 +124,8 @@ button {
 }
 button:hover { background: #2c5784; }
 button:active { transform: translateY(1px); }
+button.mavi { background: #1d4fa8; border-color: #3a6fd0; }
+button.kirmizi { background: #8a1f1f; border-color: #b83a3a; }
 button.hediye { background: #5a3d12; border-color: #8a5e1c; }
 button.hediye:hover { background: #6e4b17; }
 button[aria-pressed="true"] { background: #1f6b3d; border-color: #2c9152; }

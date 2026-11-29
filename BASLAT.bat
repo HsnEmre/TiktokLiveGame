@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title Balik Tutma
+title TikTok Canli Oyunlar
 
 where node >nul 2>nul
 if errorlevel 1 (
@@ -26,6 +26,26 @@ if not exist "node_modules\tiktok-live-connector" (
 )
 
 echo.
+echo  Hangi oyun acilsin?
+echo.
+echo    0  Oyun secme sayfasi
+echo    1  Balik Tutma
+echo    2  Halat Cekme
+echo    3  Halay
+echo    4  Dugun Konvoyu
+echo    5  Cenaze Toreni
+echo.
+set "SECIM="
+set /p "SECIM=Secim (bos = 0): "
+
+set "OYUN="
+if "%SECIM%"=="1" set "OYUN=--oyun balik-tutma"
+if "%SECIM%"=="2" set "OYUN=--oyun halat-cekme"
+if "%SECIM%"=="3" set "OYUN=--oyun halay"
+if "%SECIM%"=="4" set "OYUN=--oyun dugun-konvoyu"
+if "%SECIM%"=="5" set "OYUN=--oyun cenaze-toreni"
+
+echo.
 echo  TikTok kullanici adini yazin ve Enter'a basin.
 echo  Bos birakirsaniz DEMO modu acilir.
 echo.
@@ -33,9 +53,9 @@ set "KULLANICI="
 set /p "KULLANICI=Kullanici adi: "
 
 if "%KULLANICI%"=="" (
-  node server.js --demo --ac
+  node server.js --demo --ac %OYUN%
 ) else (
-  node server.js "%KULLANICI%" --ac
+  node server.js "%KULLANICI%" --ac %OYUN%
 )
 
 echo.

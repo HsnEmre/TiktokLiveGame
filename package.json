@@ -1,12 +1,15 @@
 {
-  "name": "tiktok-balik-tutma",
+  "name": "tiktok-canli-oyunlar",
   "version": "1.0.0",
-  "description": "TikTok canli yayini icin Balik Tutma oyunu",
+  "description": "TikTok canli yayini icin oyunlar ve oyun fabrikasi",
   "main": "server.js",
   "private": true,
   "scripts": {
     "start": "node server.js",
-    "demo": "node server.js --demo --ac"
+    "demo": "node server.js --demo --ac",
+    "yeni-oyun": "node fabrika/yeni-oyun.js",
+    "kontrol": "node fabrika/kontrol.js",
+    "ekran": "node fabrika/ekran.js"
   },
   "engines": {
     "node": ">=18"

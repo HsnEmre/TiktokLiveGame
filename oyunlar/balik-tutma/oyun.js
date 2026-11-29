@@ -17,115 +17,16 @@
   const MAX_BALIKCI = 12;
   const SESSIZ_SURE = 4 * 60 * 1000;  // 4 dk etkilesim yoksa ayrilir
   const KAYIT = 'balikTutma.v1';
-  const YAZI = '"Segoe UI", system-ui, -apple-system, sans-serif';
-
-  const canvas = document.getElementById('sahne');
-  const ctx = canvas.getContext('2d');
-  let olcek = 1;
-
-  // ============================================================ yardimcilar
-  const rnd = (a, b) => a + Math.random() * (b - a);
-  const rndInt = (a, b) => Math.floor(rnd(a, b + 1));
-  const sec = (dizi) => dizi[Math.floor(Math.random() * dizi.length)];
-  const sinirla = (v, a, b) => Math.max(a, Math.min(b, v));
-  const simdi = () => Date.now();
-
-  function agirlikliSec(liste) {
-    let top = 0;
-    for (const [, w] of liste) top += w;
-    let r = Math.random() * top;
-    for (const [k, w] of liste) { r -= w; if (r <= 0) return k; }
-    return liste[liste.length - 1][0];
-  }
-
-  function karma(s) {
-    let h = 2166136261;
-    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
-    return h >>> 0;
-  }
+  // Ortak cekirdekten gelen yardimcilar (ortak/canli.js)
+  const {
+    ctx, rnd, rndInt, sec, sinirla, simdi, agirlikliSec, karma,
+    yuvarlakDortgen, font, sigdir, harfler, adTemizle, idTemizle,
+  } = Canli;
 
   function kgYazi(kg) {
     if (kg < 1) return kg.toFixed(2).replace('.', ',');
     if (kg < 100) return kg.toFixed(1).replace('.', ',');
     return Math.round(kg).toString();
-  }
-
-  function yuvarlakDortgen(x, y, w, h, r) {
-    r = Math.min(r, w / 2, h / 2);
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
-    ctx.closePath();
-  }
-
-  function font(boy, kalinlik = 700) { return `${kalinlik} ${boy}px ${YAZI}`; }
-
-  // Metni verilen genislige sigdirir (sonuna … koyar)
-  const sigdirOnbellek = new Map();
-  function sigdir(metin, maxW) {
-    const anahtar = ctx.font + '|' + maxW + '|' + metin;
-    const varOlan = sigdirOnbellek.get(anahtar);
-    if (varOlan !== undefined) return varOlan;
-    let sonuc = metin;
-    if (ctx.measureText(metin).width > maxW) {
-      const parca = harfler(metin);
-      let n = parca.length;
-      while (n > 1 && ctx.measureText(parca.slice(0, n).join('') + '…').width > maxW) n--;
-      sonuc = parca.slice(0, n).join('') + '…';
-    }
-    if (sigdirOnbellek.size > 3000) sigdirOnbellek.clear();
-    sigdirOnbellek.set(anahtar, sonuc);
-    return sonuc;
-  }
-
-  const bolucu = typeof Intl !== 'undefined' && Intl.Segmenter
-    ? new Intl.Segmenter('tr', { granularity: 'grapheme' }) : null;
-  function harfler(s) {
-    if (bolucu) return Array.from(bolucu.segment(s), (p) => p.segment);
-    return Array.from(s);
-  }
-
-  // ============================================================ ad temizleme
-  const KUFURLER = [
-    'orospu', 'orspu', 'oruspu', 'amcik', 'amck', 'aminakoy', 'aminako', 'amina', 'amk', 'sikerim',
-    'sikeyim', 'siktir', 'sikik', 'sikis', 'sikim', 'yarrak', 'yarak', 'yarram', 'pezevenk',
-    'kahpe', 'ibne', 'kaltak', 'gotveren', 'gotunu', 'serefsiz', 'pust', 'kancik', 'dalyarak',
-    'fuck', 'fuk', 'shit', 'bitch', 'cunt', 'nigger', 'nigga', 'whore', 'slut', 'pussy',
-    'dick', 'cock', 'faggot', 'porn', 'porno', 'sex', 'seks',
-  ];
-  const LEET = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', 8: 'b', '@': 'a', $: 's', '!': 'i' };
-  function sadelestir(s) {
-    return s.toLocaleLowerCase('tr')
-      .replace(/ı/g, 'i')
-      .normalize('NFKD').replace(/[̀-ͯ]/g, '')
-      .replace(/[0134578@$!]/g, (c) => LEET[c])
-      .replace(/[^a-z]/g, '')
-      .replace(/(.)\1+/g, '$1');
-  }
-  const KUFUR_SADE = KUFURLER.map(sadelestir);
-  function kufurlu(s) {
-    const sade = sadelestir(s);
-    return KUFUR_SADE.some((k) => sade.includes(k));
-  }
-
-  function adTemizle(ham) {
-    let s = String(ham == null ? '' : ham);
-    s = s.replace(/\p{C}/gu, '')                 // kontrol, bicim (bidi), ozel alan
-      .replace(/(\p{M}{2})\p{M}+/gu, '$1')       // zalgo
-      .replace(/\s+/g, ' ')
-      .trim();
-    if (!s || kufurlu(s)) return 'misafir';
-    const p = harfler(s);
-    if (p.length > 16) s = p.slice(0, 16).join('').trim();
-    return s || 'misafir';
-  }
-
-  function idTemizle(ham, ad) {
-    const s = String(ham == null ? '' : ham).replace(/\p{C}/gu, '').slice(0, 64);
-    return s || 'ad:' + ad;
   }
 
   // ============================================================ baliklar
@@ -326,7 +227,7 @@
         .sort((a, b) => b.kg - a.kg)
         .slice(0, 500)
         .map((o) => ({ id: o.id, ad: o.ad, kg: Math.round(o.kg * 100) / 100, adet: o.adet }));
-      localStorage.setItem(KAYIT, JSON.stringify({ surum: 1, oyuncular: liste }));
+      Canli.depo.yaz(KAYIT, ({ surum: 1, oyuncular: liste }));
     } catch (_) { /* depolama yoksa oyun yine calisir */ }
     oyun.kayitGerek = false;
     oyun.sonKayit = simdi();
@@ -334,7 +235,7 @@
 
   function yukle() {
     try {
-      const veri = JSON.parse(localStorage.getItem(KAYIT) || 'null');
+      const veri = Canli.depo.oku(KAYIT);
       if (!veri || !Array.isArray(veri.oyuncular)) return;
       for (const o of veri.oyuncular) {
         if (!o || typeof o.id !== 'string') continue;
@@ -377,9 +278,9 @@
       av: null, bekleyenAv: [], ucY: 0,
       alfa: 0, ayriliyor: false,
       gomlek: `hsl(${h % 360}, 70%, 52%)`,
-      pantolon: `hsl(${(h >> 9) % 360}, 30%, 28%)`,
-      ten: TENLER[(h >> 5) % TENLER.length],
-      sapka: `hsl(${(h >> 13) % 360}, 55%, 45%)`,
+      pantolon: `hsl(${(h >>> 9) % 360}, 30%, 28%)`,
+      ten: TENLER[(h >>> 5) % TENLER.length],
+      sapka: `hsl(${(h >>> 13) % 360}, 55%, 45%)`,
       katildi: simdi(),
       sonEtkilesim: simdi(),
       faz: Math.random() * 10,
@@ -592,7 +493,6 @@
 
   function olayIsle(o) {
     if (!o || typeof o !== 'object') return;
-    if (o.tip === 'durum') { durumGuncelle(o); return; }
     const ad = adTemizle(o.ad || o.id);
     const id = idTemizle(o.id, ad);
     const adet = sinirla(Math.floor(Number(o.adet) || 1), 1, 100000);
@@ -1378,7 +1278,6 @@
       siradanAl();
       if (oyun.yerlesimGerek && simdi() - (oyun.sonYerlesim || 0) > 5000) yerlesimHesapla();
       if (oyun.kayitGerek && simdi() - oyun.sonKayit > 3000) kaydet();
-      panelGuncelle();
     }
 
     for (const p of efekt.yazilar) p.t += dt;
@@ -1407,7 +1306,6 @@
   }
 
   function ciz() {
-    ctx.setTransform(olcek, 0, 0, olcek, 0, 0);
     ctx.fillStyle = '#3f8fd6';
     ctx.fillRect(0, 0, W, H);
     if (oyun.sarsinti > 0) {
@@ -1435,56 +1333,7 @@
     parcaciklarCiz();
   }
 
-  function dongu(t) {
-    const dt = Math.min(0.05, Math.max(0, (t - oncekiZaman) / 1000));
-    oncekiZaman = t;
-    guncelle(dt);
-    ciz();
-    requestAnimationFrame(dongu);
-  }
-
-  // ============================================================ ekran boyutu
-  function boyutla() {
-    const alan = document.getElementById('sahneAlan');
-    const r = alan.getBoundingClientRect();
-    let w = r.width, h = r.height;
-    if (w <= 0 || h <= 0) return;
-    if (w / h > 9 / 16) w = h * 9 / 16; else h = w * 16 / 9;
-    w = Math.floor(w); h = Math.floor(h);
-    const dpr = window.devicePixelRatio || 1;
-    canvas.style.width = w + 'px';
-    canvas.style.height = h + 'px';
-    canvas.width = Math.max(1, Math.round(w * dpr));
-    canvas.height = Math.max(1, Math.round(h * dpr));
-    olcek = canvas.width / W;
-    sigdirOnbellek.clear();
-  }
-
-  // ============================================================ panel
-  const $ = (id) => document.getElementById(id);
-  const DURUM_METIN = {
-    baglaniyor: 'Bağlanıyor', bagli: 'Bağlı', yayin_bekleniyor: 'Yayın bekleniyor',
-    hata: 'Hata', demo: 'Demo', sunucu_yok: 'Sunucu yok',
-  };
-
-  function durumGuncelle(d) {
-    oyun.durum = d;
-    const nokta = $('durumNokta');
-    nokta.className = 'nokta ' + String(d.durum || '').replace(/[^a-z_]/g, '');
-    const baslik = DURUM_METIN[d.durum] || 'Durum';
-    $('durumMetin').textContent = `${baslik}: ${String(d.metin || '').slice(0, 200)}`;
-    if (d.demo && !demo.elleKapatildi && !demo.acik) demoAc(true);
-  }
-
-  function panelGuncelle() {
-    $('bilgiBalikci').textContent = `${aktifBalikcilar().length}/${MAX_BALIKCI}`;
-    $('bilgiSira').textContent = String(oyun.sira.length);
-    $('bilgiBereket').textContent = `%${Math.round(oyun.bereket * 100)}`;
-    const reis = oyun.reisId && oyun.oyuncular.get(oyun.reisId);
-    $('bilgiReis').textContent = reis ? `${reis.ad} (${kgYazi(reis.kg)} kg)` : '-';
-  }
-
-  // ------------------------------------------------------------ demo
+  // ============================================================ panel ve demo
   const DEMO_ADLAR = [
     'denizkizi', 'Kaptan Murat', 'olta_ustasi', 'Ayşe🌊', 'balikci_ali', 'Zeynep', 'reis34',
     'MehmetBey', 'hamsi.sever', 'Elif_k', 'Kerem', 'yakamoz', 'lufer_avcisi', 'Selin✨', 'Burak',
@@ -1492,47 +1341,21 @@
     'mavi_yolcu', 'Ahmet Kaptan Usta Reis', 'gece_balikcisi',
   ];
   const DEMO_YORUMLAR = ['selam', 'merhaba', 'olta at!', 'hadi balık', 'vay be', '🐟🐟', 'reis olacağım', 'süper'];
-  const demo = { acik: false, elleKapatildi: false, zamanlayici: null };
 
-  function demoKisi(havuz = DEMO_ADLAR.length) {
-    const i = Math.floor(Math.random() * havuz);
-    return { id: 'demo_' + i, ad: DEMO_ADLAR[i] };
-  }
-
-  function demoAdim() {
-    const r = Math.random();
+  // Demo: cogunlukla iskeledekiler etkilesir, arada yeni izleyici gelir
+  function demoAdim(kisi) {
     const mevcut = aktifBalikcilar();
     const k = mevcut.length && Math.random() < 0.55
       ? (() => { const b = sec(mevcut); return { id: b.id, ad: b.ad }; })()
-      : demoKisi();
-    if (r < 0.55) olayIsle({ tip: 'yorum', ...k, metin: sec(DEMO_YORUMLAR) });
-    else if (r < 0.82) olayIsle({ tip: 'begeni', ...k, adet: rndInt(1, 15) });
-    else if (r < 0.93) olayIsle({ tip: 'hediye', ...k, jeton: 1, adet: rndInt(1, 5) });
-    else if (r < 0.965) olayIsle({ tip: 'hediye', ...k, jeton: sec([5, 10, 20, 30]), adet: 1 });
-    else if (r < 0.973) olayIsle({ tip: 'hediye', ...k, jeton: sec([100, 199, 299]), adet: 1 });
-    else if (r < 0.9745) olayIsle({ tip: 'hediye', ...k, jeton: 1000, adet: 1 });
-    else olayIsle({ tip: Math.random() < 0.6 ? 'takip' : 'paylasim', ...k });
-  }
-
-  function demoDongu() {
-    if (!demo.acik) return;
-    demoAdim();
-    demo.zamanlayici = setTimeout(demoDongu, rnd(500, 1900));
-  }
-
-  function demoAc(ac) {
-    demo.acik = ac;
-    clearTimeout(demo.zamanlayici);
-    const btn = $('btnDemo');
-    btn.textContent = `Otomatik demo: ${ac ? 'Açık' : 'Kapalı'}`;
-    btn.setAttribute('aria-pressed', String(ac));
-    if (ac) demo.zamanlayici = setTimeout(demoDongu, 300);
-  }
-
-  function sahteKisi() {
-    const girilen = $('sahteAd').value.trim();
-    if (girilen) return { id: 'panel:' + girilen.slice(0, 40), ad: girilen };
-    return demoKisi();
+      : kisi;
+    const r = Math.random();
+    if (r < 0.55) return { tip: 'yorum', ...k, metin: sec(DEMO_YORUMLAR) };
+    if (r < 0.82) return { tip: 'begeni', ...k, adet: rndInt(1, 15) };
+    if (r < 0.93) return { tip: 'hediye', ...k, jeton: 1, adet: rndInt(1, 5), metin: 'Gül' };
+    if (r < 0.965) return { tip: 'hediye', ...k, jeton: sec([5, 10, 20, 30]), adet: 1, metin: 'Parfüm' };
+    if (r < 0.973) return { tip: 'hediye', ...k, jeton: sec([100, 199, 299]), adet: 1, metin: 'Şapka' };
+    if (r < 0.9745) return { tip: 'hediye', ...k, jeton: 1000, adet: 1, metin: 'Aslan' };
+    return { tip: Math.random() < 0.6 ? 'takip' : 'paylasim', ...k };
   }
 
   function sifirla() {
@@ -1544,85 +1367,39 @@
     oyun.bereket = 0;
     efekt.yazilar = []; efekt.pankartlar = []; efekt.konfeti = []; efekt.parilti = [];
     efekt.bildirimler = []; efekt.kalpler = []; efekt.kopekbaligi = null;
-    try { localStorage.removeItem(KAYIT); } catch (_) {}
-    panelGuncelle();
+    Canli.depo.sil(KAYIT);
   }
 
-  function panelBagla() {
-    $('btnYorum').addEventListener('click', () => {
-      const k = sahteKisi();
-      olayIsle({ tip: 'yorum', ...k, metin: $('sahteYorum').value || 'selam' });
-    });
-    $('btnBegeni').addEventListener('click', () => {
-      const k = sahteKisi();
-      olayIsle({ tip: 'begeni', ...k, adet: 20 });
-    });
-    document.querySelectorAll('button.hediye').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const k = sahteKisi();
-        olayIsle({ tip: 'hediye', ...k, jeton: Number(btn.dataset.jeton) || 1, adet: 1, metin: 'Test' });
-      });
-    });
-    $('btnDemo').addEventListener('click', () => {
-      demo.elleKapatildi = demo.acik;
-      demoAc(!demo.acik);
-    });
-    $('btnSifirla').addEventListener('click', () => {
-      if (window.confirm('Tüm puanlar ve iskele sıfırlansın mı?')) sifirla();
-    });
-  }
-
-  function yayinModu() {
-    document.body.classList.toggle('yayin', location.hash === '#yayin');
-    boyutla();
-  }
-
-  // ============================================================ sunucu olaylari
-  function sunucuyaBaglan() {
-    if (!window.EventSource || location.protocol === 'file:') {
-      durumGuncelle({ durum: 'sunucu_yok', metin: 'Sunucu olmadan açıldı. Panelden deneyebilirsiniz.' });
-      return;
-    }
-    const kaynak = new EventSource('/olaylar');
-    kaynak.onmessage = (e) => {
-      let veri;
-      try { veri = JSON.parse(e.data); } catch (_) { return; }
-      olayIsle(veri);
-    };
-    kaynak.onerror = () => {
-      if (kaynak.readyState !== EventSource.OPEN) {
-        durumGuncelle({ durum: 'sunucu_yok', metin: 'Sunucuya ulaşılamıyor, tekrar deneniyor…', demo: oyun.durum.demo });
-      }
-    };
+  function bilgi() {
+    const reis = oyun.reisId && oyun.oyuncular.get(oyun.reisId);
+    return [
+      ['Balıkçı', `${aktifBalikcilar().length}/${MAX_BALIKCI}`],
+      ['Sırada', String(oyun.sira.length)],
+      ['Bereket', `%${Math.round(oyun.bereket * 100)}`],
+      ['Reis', reis ? `${reis.ad} (${kgYazi(reis.kg)} kg)` : '-'],
+    ];
   }
 
   // ============================================================ basla
   yukle();
-  panelBagla();
-  window.addEventListener('resize', boyutla);
-  window.addEventListener('hashchange', yayinModu);
-  window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && location.hash === '#yayin') {
-      history.replaceState(null, '', location.pathname + location.search);
-      yayinModu();
-    }
-  });
-  window.addEventListener('beforeunload', () => { if (oyun.kayitGerek) kaydet(); });
-  yayinModu();
-  panelGuncelle();
-  sunucuyaBaglan();
-  requestAnimationFrame(dongu);
-
-  // test ve hata ayiklama icin (yalnizca yerel sayfa)
-  window.balikOyun = {
+  Canli.baslat({
+    id: 'balik-tutma',
+    ad: 'Balık Tutma',
+    arkaRenk: '#3f8fd6',
     olay: olayIsle,
+    guncelle,
+    ciz,
     sifirla,
-    demo: demoAc,
-    durum: () => ({
+    bilgi,
+    demoAdim,
+    demoAdlari: DEMO_ADLAR,
+    testYorumu: 'selam',
+    kaydet: () => { if (oyun.kayitGerek) kaydet(); },
+    testDurum: () => ({
       balikci: aktifBalikcilar().map((b) => ({ ad: b.ad, x: Math.round(b.x), serit: b.serit, durum: b.durum })),
       sira: oyun.sira.length,
       bereket: oyun.bereket,
       reis: oyun.reisId,
     }),
-  };
+  });
 })();
