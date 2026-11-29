@@ -1,0 +1,18 @@
+{
+  "name": "tiktok-balik-tutma",
+  "version": "1.0.0",
+  "description": "TikTok canli yayini icin Balik Tutma oyunu",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "demo": "node server.js --demo --ac"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "tiktok-live-connector": "^2.5.0"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Balık Tutma</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="sahneAlan">
+    <canvas id="sahne" aria-label="Balık Tutma oyun sahnesi"></canvas>
+  </main>
+
+  <aside id="panel" aria-label="Kontrol paneli">
+    <header>
+      <h1>Balık Tutma</h1>
+      <p class="alt">Kontrol paneli</p>
+    </header>
+
+    <section class="kutu">
+      <h2>Bağlantı</h2>
+      <div class="durum">
+        <span id="durumNokta" class="nokta"></span>
+        <span id="durumMetin">Sunucuya bağlanılıyor…</span>
+      </div>
+      <dl class="sayilar">
+        <div><dt>Balıkçı</dt><dd id="bilgiBalikci">0/12</dd></div>
+        <div><dt>Sırada</dt><dd id="bilgiSira">0</dd></div>
+        <div><dt>Bereket</dt><dd id="bilgiBereket">%0</dd></div>
+        <div><dt>Reis</dt><dd id="bilgiReis">-</dd></div>
+      </dl>
+    </section>
+
+    <section class="kutu">
+      <h2>Deneme</h2>
+      <label>İzleyici adı
+        <input id="sahteAd" type="text" maxlength="40" placeholder="boş = rastgele" autocomplete="off">
+      </label>
+      <label>Yorum
+        <input id="sahteYorum" type="text" maxlength="100" placeholder="selam!" autocomplete="off">
+      </label>
+      <div class="satir">
+        <button id="btnYorum" type="button">Sahte yorum</button>
+        <button id="btnBegeni" type="button">Beğeni x20</button>
+      </div>
+      <span class="etiket">Hediye (jeton)</span>
+      <div class="satir dort">
+        <button type="button" class="hediye" data-jeton="1">1</button>
+        <button type="button" class="hediye" data-jeton="10">10</button>
+        <button type="button" class="hediye" data-jeton="100">100</button>
+        <button type="button" class="hediye" data-jeton="1000">1000</button>
+      </div>
+    </section>
+
+    <section class="kutu">
+      <h2>Oyun</h2>
+      <div class="satir">
+        <button id="btnDemo" type="button" aria-pressed="false">Otomatik demo: Kapalı</button>
+        <button id="btnSifirla" type="button" class="tehlike">Sıfırla</button>
+      </div>
+    </section>
+
+    <section class="kutu not">
+      <h2>Yayın görünümü</h2>
+      <p>Adresin sonuna <a href="#yayin">#yayin</a> ekleyince panel gizlenir, sadece sahne kalır.
+         Paneli geri getirmek için <kbd>Esc</kbd>.</p>
+    </section>
+  </aside>
+
+  <script src="game.js"></script>
+</body>
+</html>
