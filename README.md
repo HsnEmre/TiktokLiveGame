@@ -1,22 +1,56 @@
-# TikTok Canlı Oyunlar
+# 🎮 TikTok Canlı Oyunlar
 
-İzleyicilerin yorum, beğeni ve hediyeleriyle oynadığı dikey (9:16) TikTok canlı yayın oyunları
-ve yenilerini bir istek dosyasından üreten **oyun fabrikası**.
+**İzleyicilerin yorum, beğeni ve hediyeleriyle oynadığı TikTok canlı yayın oyunları**
+ve yenilerini tek bir istek dosyasından üreten **oyun fabrikası**.
 
-Hazır oyun motoru yok: sahneler düz `canvas` ile çizilir, sunucu Node.js'in kendi `http`
-modülüdür. Tek bağımlılık TikTok yayınını okumak için kullanılan `tiktok-live-connector`.
+Yayıncı oyunu bilgisayarında açar, TikTok LIVE Studio ile yayına verir. İzleyici yorum yazınca
+adıyla sahneye girer, beğeniler oyunu hızlandırır, hediyeler büyük anlar (pankart, konfeti,
+ekran sarsıntısı) yaratır. Oyunların çoğu bağış hedefi barı ve "en cömertler" listesiyle
+yayında hediye toplamayı eğlenceli hale getirir.
 
-## Oyunlar
+![Node.js 18+](https://img.shields.io/badge/Node.js-18%2B-339933?logo=node.js&logoColor=white)
+![Bağımlılık: 1](https://img.shields.io/badge/ba%C4%9F%C4%B1ml%C4%B1l%C4%B1k-1-blue)
+![Ekran: 9:16](https://img.shields.io/badge/ekran-9%3A16-ff0050)
+![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-green)
 
-| Oyun | İzleyici ne yapar |
-|---|---|
-| 🎣 **Balık Tutma** | Yorum yazan iskelede balıkçı olur; beğeni bereketi artırır, hediye büyük av getirir. En çok kilo toplayan Reis olur. |
-| 🪢 **Halat Çekme** | `1` / `2` yazan Mavi ya da Kırmızı takıma geçer; hediye ve beğeniler halatı çeker. Bağış hedefi ve tur kahramanı. |
-| 💃 **Halay** | Yorum yazan halaya katılır; beğeniler davul-zurnanın temposunu artırır, en çok hediye atan mendili kapıp halaybaşı olur. |
-| 🚗 **Düğün Konvoyu** | Yorum yazan arabasıyla konvoya katılır; beğeni korna çaldırır, hediyeler takı takar, arabayı otobüse ve limuzine yükseltir. |
-| ⚰️ **Cenaze Töreni** | Mizahi veda ("bekarlığın cenazesi"): izleyiciler tabutu taşır, beğeniler ağıt yaktırır, hediyeler çelenk getirir. |
+<table>
+  <tr>
+    <td align="center"><img src="docs/ekranlar/balik-tutma.png" width="160" alt="Balık Tutma"><br><b>🎣 Balık Tutma</b></td>
+    <td align="center"><img src="docs/ekranlar/halat-cekme.png" width="160" alt="Halat Çekme"><br><b>🪢 Halat Çekme</b></td>
+    <td align="center"><img src="docs/ekranlar/halay.png" width="160" alt="Halay"><br><b>💃 Halay</b></td>
+    <td align="center"><img src="docs/ekranlar/dugun-konvoyu.png" width="160" alt="Düğün Konvoyu"><br><b>🚗 Düğün Konvoyu</b></td>
+    <td align="center"><img src="docs/ekranlar/cenaze-toreni.png" width="160" alt="Cenaze Töreni"><br><b>⚰️ Cenaze Töreni</b></td>
+  </tr>
+</table>
 
-Her oyunun ayrıntılı kuralları kendi klasöründeki `OYUN.md` dosyasındadır.
+## ✨ Öne çıkanlar
+
+- **5 hazır oyun**, hepsi dikey (720×1280) ve Türkçe.
+- **Motor yok, kütüphane yok:** sahneler düz `canvas` ile kodla çizilir; resim ya da ses dosyası yok.
+- **Tek bağımlılık:** TikTok yayınını okumak için `tiktok-live-connector`. Sunucu Node'un kendi `http` modülü.
+- **Demo modu:** yayın açmadan sahte izleyicilerle oyunları deneyin.
+- **Kontrol paneli:** sahte yorum/beğeni/hediye, bağış hedefi, tur süresi gibi oyuna özel ayarlar.
+  Yayında `#yayin` ile gizlenir.
+- **Güvenli:** izleyici adları asla HTML olarak yazılmaz, küfürlü adlar "misafir" olur,
+  sunucu sadece bu bilgisayardan erişilebilir.
+- **Oyun fabrikası:** bir md dosyasına oyun fikrinizi yazın, Claude Code `/oyun-yap` ile oyunu
+  üretsin, denetlesin ve ekran görüntüleriyle çakışmaları düzeltsin.
+
+## 🕹️ Oyunlar
+
+| Oyun | Yorum | Beğeni | Hediye |
+|---|---|---|---|
+| 🎣 **Balık Tutma** | İskelede balıkçı olur, olta atar | Bereket barı: balık sık ve iri vurur | Büyük av, altın balık, köpekbalığı. En çok kilo = **Reis** |
+| 🪢 **Halat Çekme** | `1` / `2` yazıp Mavi ya da Kırmızı takımı seçer | Halatı biraz çeker | Halatı güçlü çeker; tur kahramanı ve bağış hedefi |
+| 💃 **Halay** | Halaya katılır, "hey" yazınca halay zıplar | Davul-zurna temposu artar (Ağır → ÇILGIN) | Para yağmuru; en cömert mendili kapıp **halaybaşı** olur |
+| 🚗 **Düğün Konvoyu** | Arabasıyla konvoya katılır, "korna" çalar | Konvoy hızlanır | Takı (gram altın); araba süslenir → otobüs → limuzin |
+| ⚰️ **Cenaze Töreni** | Törene katılır, "F" ile saygı | Ağıt barı dolar | Çelenk ve şatafatlı tören. Mizahi: "bekarlığın cenazesi" |
+
+Her oyunun ayrıntılı kuralları kendi klasöründeki `OYUN.md` dosyasındadır
+(ör. [`oyunlar/halay/OYUN.md`](oyunlar/halay/OYUN.md)).
+
+<p align="center"><img src="docs/ekranlar/panel.png" width="720" alt="Kontrol paneli"><br>
+<sub>Sağdaki kontrol paneli: bağlantı durumu, deneme butonları ve oyuna özel ayarlar</sub></p>
 
 ---
 
@@ -117,3 +151,7 @@ BASLAT.bat           Windows için tek tıkla başlatma
 | `tiktok-live-connector kurulu değil` | Klasörde `npm install` çalıştırın. |
 | Sürekli "Yayın bekleniyor" | Kullanıcı adını kontrol edin; yayın gerçekten açık mı? |
 | Sahne bulanık | Tarayıcı yakınlaştırmasını %100 yapın (Ctrl+0). |
+
+## Lisans
+
+[MIT](LICENSE). TikTok, TikTok Inc.'in ticari markasıdır; bu proje TikTok ile bağlantılı değildir.
